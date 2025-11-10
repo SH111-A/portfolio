@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shashank HN | Full Stack Developer</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- 
+      This is a single-file web application. 
+      All CSS and JavaScript are included in this file.
+    -->
+
+    <style>
+        /* === 1. CSS Reset & Variables === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0A0A0A; /* Near black */
+            --bg-surface: #111111; /* Slightly lighter surface */
+            --primary-color: #00aaff;
+            --primary-hover: #0088cc;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0a0;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+            cursor: none; /* Hide default cursor */
+        }
+
+        /* === 2. Custom Cursor === */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.3s, height 0.3s;
+        }
+        
+        .cursor-outline {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--primary-color);
+            opacity: 0.5;
+            border-radius: 50%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.1s;
+        }
+
+        /* Cursor hover effects */
+        body:has(a:hover, button:hover, .project-card:hover) .cursor-dot {
+            width: 12px;
+            height: 12px;
+        }
+        body:has(a:hover, button:hover, .project-card:hover) .cursor-outline {
+            width: 40px;
+            height: 40px;
+            opacity: 0.8;
+            background-color: rgba(0, 170, 255, 0.1);
+        }
+
+        /* Hide cursors on mobile */
+        @media (pointer: coarse) {
+            .cursor-dot, .cursor-outline {
+                display: none;
+            }
+            body {
+                cursor: auto;
+            }
+        }
+
+
+        /* === 3. Global Styles === */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 6rem 0;
+            position: relative; /* For scroll-spy */
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--text-primary);
+        }
+        
+        .section-title span {
+            color: var(--primary-color);
+        }
+
+        /* === 4. Header & Navbar === */
+        .navbar {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            background-color: rgba(10, 10, 10, 0.75);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 4.5rem;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .nav-logo span {
+            color: var(--primary-color);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-left: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+        
+        .nav-link.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+        }
+
+        .bar {
+            display: block;
+            width: 25px;
+            height: 3px;
+            margin: 5px auto;
+            background-color: var(--text-primary);
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* === 5. Hero Section === */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* three.js canvas will be injected here */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: 1;
+        }
+
+        .hero-content {
+            z-index: 2;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-content h1 span {
+            color: var(--primary-color);
+        }
+
+        .hero-content .subtitle {
+            font-size: 2rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Style for the Typed.js cursor */
+        .typed-cursor {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .hero-content .hero-description {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #000;
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            margin-left: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-color);
+            color: #000;
+            transform: translateY(-2px);
+        }
+        
+        /* Scroll Down Arrow */
+        .scroll-down {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .scroll-down i {
+            display: block;
+            text-align: center;
+            font-size: 1.2rem;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+
+        /* === 6. About Section === */
+        .about-content {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .about-image {
+            flex: 1;
+            text-align: center;
+        }
+
+        .about-image img {
+            width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 5px solid var(--border-color);
+            filter: grayscale(80%);
+            transition: all 0.3s ease;
+        }
+        
+        .about-image img:hover {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+            border-color: var(--primary-color);
+        }
+
+        .about-text {
+            flex: 2;
+        }
+
+        .about-text h3 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .about-text p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        /* === 7. Skills Section === */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .skill-category {
+            background: var(--bg-surface);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .skill-category:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .skill-category h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .skill-tag {
+            background: var(--bg-dark);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+        }
+
+        /* === 8. Projects Section === */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        /* "Glass" Card Effect */
+        .project-card {
+            background: rgba(17, 17, 17, 0.7); /* Semi-transparent surface */
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            transform-style: preserve-3d; /* For vanilla-tilt.js */
+        }
+
+        .project-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0, 170, 255, 0.1);
+        }
+
+        .project-card-content {
+            padding: 2rem;
+            transform: translateZ(20px); /* For vanilla-tilt.js */
+        }
+
+        .project-card h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .project-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .project-tags .tag {
+            background: var(--primary-color);
+            color: #000;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .project-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .project-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .project-link:hover {
+            color: var(--primary-color);
+        }
+
+        .project-link i {
+            margin-left: 0.25rem;
+        }
+
+        /* === 9. Contact Section === */
+        .contact-description {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .contact-content {
+            display: flex;
+            gap: 3rem;
+        }
+
+        #contact-form {
+            flex: 2;
+        }
+
+        .contact-info {
+            flex: 1;
+            padding-left: 2rem;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .contact-info h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-info p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .contact-info p i {
+            color: var(--primary-color);
+            margin-right: 0.75rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .social-links {
+            margin-top: 2rem;
+        }
+
+        .social-links a {
+            color: var(--text-secondary);
+            font-size: 2rem;
+            margin-right: 1.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 170, 255, 0.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+        }
+
+        /* === 10. Footer === */
+        footer {
+            padding: 2rem 0;
+            background-color: var(--bg-surface);
+            text-align: center;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .footer-views {
+            font-size: 0.9rem;
+        }
+
+        .footer-views span {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        footer .fa-heart {
+            color: var(--primary-color);
+        }
+
+        /* === 11. Animations & Responsive === */
+        
+        /* Scroll-in Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .contact-content {
+                flex-direction: column;
+                gap: 2rem;
+            }
+            .contact-info {
+                padding-left: 0;
+                border-left: none;
+                border-top: 1px solid var(--border-color);
+                padding-top: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto; /* Show default cursor on mobile */
+            }
+            .cursor-dot, .cursor-outline {
+                display: none; /* Hide custom cursor */
+            }
+            
+            .container {
+                padding: 0 1.5rem;
+            }
+
+            /* Mobile Nav */
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 4.5rem;
+                flex-direction: column;
+                background-color: var(--bg-surface);
+                width: 100%;
+                height: 100vh;
+                text-align: center;
+                transition: 0.3s;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-item {
+                margin: 2rem 0;
+            }
+
+            .nav-link {
+                font-size: 1.25rem;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .hamburger.active .bar:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger.active .bar:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+            .hamburger.active .bar:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+
+            /* Hero */
+            .hero {
+                text-align: center;
+            }
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            .hero-content .subtitle {
+                font-size: 1.5rem;
+            }
+            .hero-content .typed-cursor {
+                font-size: 1.5rem;
+            }
+            .hero-content .hero-description {
+                margin: 0 auto 2rem;
+            }
+            
+            /* About */
+            .about-content {
+                flex-direction: column;
+            }
+            .about-image img {
+                width: 250px;
+                height: 250px;
+            }
+
+            /* Sections */
+            section {
+                padding: 4rem 0;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- === Header & Navbar === -->
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a href="#home" class="nav-logo">Shashank<span>.</span></a>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="#home" class="nav-link active">Home</a></li>
+                    <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
+                    <li class="nav-item"><a href="#skills" class="nav-link">Skills</a></li>
+                    <li class="nav-item"><a href="#projects" class="nav-link">Projects</a></li>
+                    <li class="nav-item"><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- === Hero Section === -->
+        <section class="hero" id="home">
+            <!-- This canvas is for the three.js 3D background -->
+            <canvas id="hero-canvas"></canvas>
+            <div class="container hero-content">
+                <h1>Hi, I'm <span>Shashank HN</span></h1>
+                <h2 class="subtitle">
+                    I'm an <span class="typed"></span>
+                </h2>
+                <p class="hero-description">
+                    Aspiring Software Engineer / Full Stack Developer with expertise in Java, Spring Boot, and REST APIs. Passionate about building scalable web applications and delivering innovative solutions.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#projects" class="btn btn-primary">View My Work</a>
+                    <!-- 
+                      IMPORTANT: 
+                      Rename your resume PDF to "Shashank_HN_Resume.pdf" 
+                      and place it in the same folder as this HTML file.
+                    -->
+                    <a href="shashank.pdf" class="btn btn-secondary" target="_blank">Download Resume</a>
+                </div>
+            </div>
+            <a href="#about" class="scroll-down">
+                <i class="fas fa-chevron-down"></i>
+                Scroll
+            </a>
+        </section>
+
+        <!-- === About Section === -->
+        <section class="about reveal" id="about">
+            <div class="container">
+                <h2 class="section-title"><span>01.</span> About Me</h2>
+                <div class="about-content">
+                    <div class="about-image">
+                        <!-- 
+                          IMPORTANT: 
+                          Place your 'photo.jpg' in the same folder as this file.
+                        -->
+                        <img src="photo.jpg" 
+                             onerror="this.src='https://placehold.co/300x300/111111/f0f0f0?text=Shashank'" 
+                             alt="Shashank HN">
+                    </div>
+                    <div class="about-text">
+                        <h3>Hello! I'm Shashank.</h3>
+                        <p>
+                            As an aspiring Full Stack Developer, I have a deep expertise in the Java ecosystem, including Spring Boot, Hibernate, and REST APIs. I'm skilled in object-oriented programming and database management, with hands-on project and internship experience.
+                        </p>
+                        <p>
+                            I am adept at building scalable web applications, optimizing system performance, and implementing secure coding practices. I'm passionate about delivering innovative solutions through Agile development and SDLC best practices.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === Skills Section === -->
+        <section class="skills reveal" id="skills">
+            <div class="container">
+                <h2 class="section-title"><span>02.</span> Technical Skills</h2>
+                <div class="skills-grid">
+                    <div class="skill-category reveal">
+                        <h3>Frontend</h3>
+                        <div class="skill-list">
+                            <span class="skill-tag">HTML</span>
+                            <span class="skill-tag">CSS</span>
+                            <span class="skill-tag">JavaScript (ES6+)</span>
+                            <span class="skill-tag">React</span>
+                        </div>
+                    </div>
+                    <div class="skill-category reveal">
+                        <h3>Backend (Java)</h3>
+                        <div class="skill-list">
+                            <span class="skill-tag">Java (Core & Advanced)</span>
+                            <span class="skill-tag">Spring Boot</span>
+                            <span class="skill-tag">Hibernate</span>
+                            <span class="skill-tag">JSP</span>
+                            <span class="skill-tag">Servlets</span>
+                            <span class="skill-tag">JDBC</span>
+                        </div>
+                    </div>
+                    <div class="skill-category reveal">
+                        <h3>Databases</h3>
+                        <div class="skill-list">
+                            <span class="skill-tag">MySQL</span>
+                        </div>
+                    </div>
+                    <div class="skill-category reveal">
+                        <h3>Tools & Concepts</h3>
+                        <div class="skill-list">
+                            <span class="skill-tag">REST APIs</span>
+                            <span class="skill-tag">OOP</span>
+                            <span class="skill-tag">MVC Architecture</span>
+                            <span class="skill-tag">Git</span>
+                            <span class="skill-tag">Agile / SDLC</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- === Projects Section === -->
+        <section class="projects reveal" id="projects">
+            <div class="container">
+                <h2 class="section-title"><span>03.</span> My Projects</h2>
+                <div class="projects-grid">
+
+                    <!-- Project 1 -->
+                    <div class="project-card reveal" data-tilt>
+                        <div class="project-card-content">
+                            <h3>Online Food Ordering System</h3>
+                            <p>A full-stack Java web application using MVC architecture, featuring user authentication, dynamic menu browsing, and cart management.</p>
+                            <div class="project-tags">
+                                <span class="tag">Java</span>
+                                <span class="tag">JSP</span>
+                                <span class="tag">Servlets</span>
+                                <span class="tag">MySQL</span>
+                                <span class="tag">HTML/CSS</span>
+                            </div>
+                            <div class="project-links">
+                                <!-- <a href="#" class="project-link" target="_blank">Live Demo <i class="fas fa-external-link-alt"></i></a> -->
+                                <a href="https://github.com/SH111-A/FoodApp" class="project-link" target="_blank">GitHub <i class="fab fa-github"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="project-card reveal" data-tilt>
+                        <div class="project-card-content">
+                            <h3>Airline Management System</h3>
+                            <p>A GUI-based desktop application using Java Swing and JDBC for seamless database connectivity to manage flights, passengers, and bookings.</p>
+                            <div class="project-tags">
+                                <span class="tag">Java Swing</span>
+                                <span class="tag">JDBC</span>
+                                <span class="tag">MySQL</span>
+                            </div>
+                            <div class="project-links">
+                                <!-- <a href="#" class="project-link" target="_blank">Live Demo <i class="fas fa-external-link-alt"></i></a> -->
+                                <a href="https://github.com/SH111-A/-Airline-Management-System-using-JSWINGS-MYSQL" class="project-link" target="_blank">GitHub <i class="fab fa-github"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- === Contact Section === -->
+        <section class="contact reveal" id="contact">
+            <div class="container">
+                <h2 class="section-title"><span>04.</span> Contact Me</h2>
+                <p class="contact-description">
+                    I'm currently seeking new opportunities and am open to collaborations. Whether you have a project, a role, or just want to connect, feel free to reach out.
+                </p>
+                
+                <div class="contact-content">
+                    <!-- 
+                      IMPORTANT: 
+                      Go to https://formspree.io/ to create a new form.
+                      Replace "YOUR_UNIQUE_ID" with your form ID.
+                    -->
+                    <form id="contact-form" action="https://formspree.io/f/mwpakkvv" method="POST">
+                        <div class="form-group reveal">
+                            <label for="name">Your Name</label>
+                            <input type="text" id="name" name="name" class="form-input" required>
+                        </div>
+                        <div class="form-group reveal">
+                            <label for="email">Your Email</label>
+                            <input type="email" id="email" name="email" class="form-input" required>
+                        </div>
+                        <div class="form-group reveal">
+                            <label for="phone">Phone No (Optional)</label>
+                            <input type="tel" id="phone" name="phone" class="form-input">
+                        </div>
+                        <div class="form-group reveal">
+                            <label for="message">Your Message</label>
+                            <textarea id="message" name="message" class="form-textarea" rows="6" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-submit reveal">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+
+                    <!-- Contact Info / Socials -->
+                    <div class="contact-info reveal">
+                        <h3>Get in Touch</h3>
+                        <p><i class="fas fa-envelope"></i> shashankhn111@gmail.com</p>
+                        <p><i class="fas fa-phone"></i> +91 8073394008</p>
+                        
+                        <div class="social-links">
+                            <a href="https://linkedin.com/in/shashankhn111" target="_blank" title="LinkedIn">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="https://github.com/SH111-A" target="_blank" title="GitHub">
+                                <i class="fab fa-github"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- === Footer === -->
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2025 Shashank HN. Built with <i class="fas fa-heart"></i> and code.</p>
+            <div class="footer-views">
+                Site Views: <span id="view-count">...</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- === JAVASCRIPT LIBRARIES (CDN) === -->
+
+    <!-- 1. three.js (for 3D background) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- 2. Typed.js (for typing animation) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+
+    <!-- 3. vanilla-tilt.js (for 3D card tilt) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.2/vanilla-tilt.min.js"></script>
+    
+    
+    <!-- === 4. FIREBASE SDK (BACKEND) === -->
+    <!-- This script connects to the Google Firebase backend to power the view counter -->
+    <script type="module">
+        // Firebase Core SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        // Firestore SDK
+        import { getFirestore, doc, runTransaction, setLogLevel, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        // Firebase Auth SDK
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // These variables are injected by the environment.
+        const firebaseConfigStr = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Parse Firebase config
+        let firebaseConfig;
+        try {
+            firebaseConfig = JSON.parse(firebaseConfigStr);
+            if (!firebaseConfig.apiKey) {
+                throw new Error("Missing Firebase config");
+            }
+        } catch (e) {
+            console.error("Firebase config error:", e.message);
+            document.getElementById('view-count').innerText = 'N/A';
+            return; // Stop execution if config is invalid
+        }
+
+        try {
+            // Initialize Firebase
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const auth = getAuth(app);
+            
+            // Enable debug logging
+            // setLogLevel('debug');
+
+            // Authenticate the user
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+            // console.log("Firebase Auth successful. User:", auth.currentUser?.uid);
+
+            // Function to update the view count
+            async function updateViewCount() {
+                // This is a public document path, accessible to all users.
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'views');
+                
+                try {
+                    // Use a transaction to safely increment the count
+                    const newCount = await runTransaction(db, async (transaction) => {
+                        const docSnapshot = await transaction.get(docRef);
+                        let count = 0;
+                        if (!docSnapshot.exists()) {
+                            // Document doesn't exist, create it with count 1
+                            count = 1;
+                            transaction.set(docRef, { count: 1 });
+                        } else {
+                            // Document exists, increment the count
+                            count = docSnapshot.data().count + 1;
+                            transaction.update(docRef, { count: count });
+                        }
+                        return count;
+                    });
+
+                    // Update the UI
+                    document.getElementById('view-count').innerText = newCount;
+                    // console.log("View count updated to:", newCount);
+
+                } catch (e) {
+                    console.error("Transaction failed:", e);
+                    // If transaction fails, just read the last known count without incrementing
+                    try {
+                        const docSnapshot = await getDoc(docRef);
+                        if (docSnapshot.exists()) {
+                            document.getElementById('view-count').innerText = docSnapshot.data().count;
+                        } else {
+                            document.getElementById('view-count').innerText = '1';
+                        }
+                    } catch (readError) {
+                        console.error("Failed to read doc after transaction error:", readError);
+                        document.getElementById('view-count').innerText = 'Error';
+                    }
+                }
+            }
+
+            // Run the view counter logic
+            await updateViewCount();
+
+        } catch (e) {
+            console.error("Firebase initialization or auth failed:", e);
+            document.getElementById('view-count').innerText = 'Error';
+        }
+    </script>
+
+
+    <!-- === 5. CUSTOM FRONTEND JAVASCRIPT === -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- 1. Custom Cursor ---
+            const cursorDot = document.querySelector(".cursor-dot");
+            const cursorOutline = document.querySelector(".cursor-outline");
+
+            window.addEventListener("mousemove", (e) => {
+                cursorDot.style.left = e.clientX + "px";
+                cursorDot.style.top = e.clientY + "px";
+                cursorOutline.style.left = e.clientX + "px";
+                cursorOutline.style.top = e.clientY + "px";
+            });
+
+            // --- 2. Mobile Hamburger Menu ---
+            const hamburger = document.querySelector(".hamburger");
+            const navMenu = document.querySelector(".nav-menu");
+            const navLinks = document.querySelectorAll(".nav-link");
+
+            hamburger.addEventListener("click", () => {
+                hamburger.classList.toggle("active");
+                navMenu.classList.toggle("active");
+            });
+
+            navLinks.forEach(link => link.addEventListener("click", () => {
+                hamburger.classList.remove("active");
+                navMenu.classList.remove("active");
+            }));
+
+            // --- 3. Typed.js Hero Animation ---
+            new Typed(".typed", {
+                strings: ["Aspiring Software Engineer", "Full Stack Developer", "Java Specialist", "Problem Solver"],
+                typeSpeed: 50,
+                backSpeed: 50,
+                backDelay: 2000,
+                loop: true
+            });
+
+            // --- 4. Vanilla-Tilt.js Project Cards ---
+            VanillaTilt.init(document.querySelectorAll(".project-card"), {
+                max: 15,
+                speed: 400,
+                glare: true,
+                "max-glare": 0.5
+            });
+            
+            // --- 5. Scroll-Spy (Nav link active) ---
+            const sections = document.querySelectorAll("section");
+            const options = { root: null, threshold: 0.25, rootMargin: "-50px" };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove("active");
+                            if (link.getAttribute("href") === `#${entry.target.id}`) {
+                                link.classList.add("active");
+                            }
+                        });
+                    }
+                });
+            }, options);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // --- 6. Scroll-Reveal (Fade-in sections) ---
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealOptions = { threshold: 0.1 };
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, revealOptions);
+
+            revealElements.forEach(el => {
+                revealObserver.observe(el);
+            });
+
+            // --- 7. Three.js Hero Background ---
+            function initThreeJS() {
+                try {
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                    const renderer = new THREE.WebGLRenderer({ 
+                        canvas: document.getElementById('hero-canvas'),
+                        alpha: true // Transparent background
+                    });
+                    
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+                    // Create particles
+                    const particlesGeometry = new THREE.BufferGeometry;
+                    const particlesCount = 5000;
+                    const posArray = new Float32Array(particlesCount * 3);
+
+                    for (let i = 0; i < particlesCount * 3; i++) {
+                        posArray[i] = (Math.random() - 0.5) * (Math.random() * 5);
+                    }
+                    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+                    const particlesMaterial = new THREE.PointsMaterial({
+                        size: 0.005,
+                        color: 0x00aaff
+                    });
+                    
+                    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+                    scene.add(particlesMesh);
+                    
+                    camera.position.z = 1.5;
+
+                    // Mouse movement
+                    let mouseX = 0;
+                    let mouseY = 0;
+                    window.addEventListener('mousemove', (e) => {
+                        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                        mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+                    });
+                    
+                    // Animation loop
+                    const clock = new THREE.Clock();
+                    const animate = () => {
+                        requestAnimationFrame(animate);
+                        const elapsedTime = clock.getElapsedTime();
+                        
+                        // Animate particles
+                        particlesMesh.rotation.y = elapsedTime * 0.1;
+                        particlesMesh.rotation.x = elapsedTime * 0.05;
+                        
+                        // Mouse parallax effect
+                        camera.position.x += (mouseX - camera.position.x) * 0.02;
+                        camera.position.y += (mouseY - camera.position.y) * 0.02;
+
+                        renderer.render(scene, camera);
+                    };
+                    animate();
+
+                    // Resize listener
+                    window.addEventListener('resize', () => {
+                        camera.aspect = window.innerWidth / window.innerHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(window.innerWidth, window.innerHeight);
+                        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                    });
+                    
+                } catch(e) {
+                    console.error("Three.js initialization failed:", e);
+                    // Hide canvas if it fails
+                    document.getElementById('hero-canvas').style.display = 'none';
+                }
+            }
+            
+            initThreeJS();
+
+        });
+    </script>
+</body>
+</html>
